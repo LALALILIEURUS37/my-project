@@ -1,0 +1,5 @@
+site/
+.font-tmp/
+.mkdocs-test.*.log
+__pycache__/
+*.py[cod]

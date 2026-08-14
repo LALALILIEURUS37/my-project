@@ -1,0 +1,39 @@
+site_name: 珈珈的蒸馏文档
+site_description: RK3576、AR0234 与数据采集系统的标准化文档
+
+theme:
+  name: material
+  language: zh
+  palette:
+    scheme: slate
+    primary: black
+    accent: orange
+  logo: assets/images/cat-avatar.png
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.tracking
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+extra_css:
+  - stylesheets/anime-hero.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - pymdownx.details
+  - pymdownx.superfences
+
+nav:
+  - 首页: index.md
+  - RK3576 标准化:
+      - 概览: rk3576/index.md
+      - 新板烧录固定 SOP: rk3576/new-board-flashing-sop.md
+      - 验收清单: rk3576/acceptance-checklist.md
+      - 故障恢复: rk3576/troubleshooting.md
+      - 版本与资源: rk3576/artifacts.md
