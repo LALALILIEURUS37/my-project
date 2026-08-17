@@ -1,5 +1,8 @@
 # 烧录后验收清单
 
+!!! success "V5.1 可用于新板验收"
+    V5.1 已完成净烧写、首次启动和第二次启动验收。旧 V5 存在 systemd ordering cycle，已禁用归档，不得混用。
+
 ## 板卡记录
 
 | 字段 | 记录 |
@@ -9,8 +12,10 @@
 | 内存 / eMMC |  |
 | ADB序列号 |  |
 | 主机名 |  |
-| 镜像 | `V4_MANUAL_WIFI_20260814` |
-| SHA-256 | `0C1FAE92602E3DBD8E3C351C40B34DF907A67F2902AD09CCBBB20FFF30F126EB` |
+| 当前DHCP地址 |  |
+| SSH ED25519主机密钥指纹 |  |
+| 镜像 | `V5_1_SSH_SYSTEMD_FIXED_MANUAL_WIFI_20260817` |
+| SHA-256 | `2B013B89805DB4BADACC517B029EF183158ECD210EBCEE82829294B0723104D1` |
 | 烧写耗时 |  |
 
 ## 必做验收
@@ -20,9 +25,16 @@
 | UF烧写 | 出现 `Upgrade firmware ok.` | ☐ |
 | 系统启动 | SYS/HDMI或ADB正常 | ☐ |
 | ADB | 设备状态为 `device` | ☐ |
+| 镜像版本 | 文件名、大小和SHA-256均确认为V5.1 | ☐ |
 | 唯一身份 | 主机名为 `rk3576-cam-xxxxxxxx` | ☐ |
 | rootfs扩容 | `/` 约为 `29G` | ☐ |
 | 首次初始化 | 标记已删除，服务已禁用 | ☐ |
+| SSH配置 | `sshd -t`无错误 | ☐ |
+| SSH服务 | `ssh.service`和`ssh.socket`均为enabled、active，22端口监听 | ☐ |
+| SSH主机身份 | ED25519指纹已记录，且未与其他板重复 | ☐ |
+| SSH真实登录 | 电脑端使用交付账号实际进入板端shell | ☐ |
+| systemd启动图 | 首次和第二次启动日志均无ordering cycle/删除ssh.socket job | ☐ |
+| 稳定启动 | 普通重启后firstboot仍disabled，SSH与NetworkManager正常 | ☐ |
 | Wi-Fi策略 | 无 `overwatch` 配置，`wlan0`未自动连接 | ☐ |
 | IP策略 | 未写死IP，网络由DHCP/用户手动配置 | ☐ |
 
@@ -35,8 +47,16 @@ $Adb = 'D:\FLIR\rk3576SDK\SDK\rk3576-linux\tools\windows\RKDevTool\RKDevTool_Rel
 & $Adb shell 'cat /proc/sys/kernel/random/boot_id'
 & $Adb shell 'df -h /'
 & $Adb shell 'test ! -e /var/lib/rk3576-camera-template-firstboot && echo FIRSTBOOT_OK || echo FIRSTBOOT_PENDING'
+& $Adb shell 'systemctl is-enabled ssh.service ssh.socket'
+& $Adb shell 'systemctl is-active ssh.service ssh.socket'
+& $Adb shell '/usr/sbin/sshd -t && echo SSHD_CONFIG_OK'
+& $Adb shell "ss -lntp | grep ':22 '"
+& $Adb shell 'ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub'
+& $Adb shell 'ip -br addr'
 & $Adb shell 'nmcli -t -f NAME,TYPE,AUTOCONNECT connection show'
 ```
+
+获得DHCP地址后，电脑端还必须执行一次 `Test-NetConnection <IP> -Port 22` 和 `ssh kickpi@<IP>`；成功进入shell才可勾选“SSH真实登录”。
 
 ## 三路相机验收
 
@@ -71,6 +91,10 @@ done
 
 当前标准拓扑预期看到三路 `rkisp_mainpath`，通常为 `/dev/video33`、`/dev/video42`、`/dev/video51`。
 
+不要用刚启动时的 `VIDIOC_G_FMT` 或 `--list-formats-ext` 判定最终采集分辨率。未绑定远端传感器时，RKISP mainpath 会显示 `800x600 NV12` 占位/回退格式；这只能证明虚拟节点存在，不能证明AR0234正常。
+
+三路 `1920x1200 NV12` 必须在三颗传感器均绑定后，由正式采集程序初始化时请求并严格回读，再在独立短时采集SOP中验收。未启动程序时，只验收传感器绑定、media拓扑和三路mainpath节点。
+
 检查3A：
 
 ```bash
@@ -86,6 +110,6 @@ pgrep -a rkaiq_3A_server
 | ISP节点 | 三路 `rkisp_mainpath` | ☐ |
 | 3A | `rkaiq_3A_server` 正常运行 | ☐ |
 | 公共IQ | 使用标准镜像自带公共IQ | ☐ |
-| 短时采集 | 按独立采集测试SOP执行 | ☐ |
+| 硬件触发短时采集 | 按独立采集测试SOP执行；未执行时必须标记“未测” | ☐ / 未测 |
 
 通过后记录最终结论：`PASS / FAIL`，失败时附完整日志，不用降低分辨率或绕过错误。

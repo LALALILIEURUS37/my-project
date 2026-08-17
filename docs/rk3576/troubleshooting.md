@@ -27,7 +27,7 @@ List of rockusb connected(1)
 2. 检查烧写终端是否确实出现 `Upgrade firmware ok.`；
 3. 重做 Loader 枚举；
 4. 执行SOP中的“可选官方镜像”基线恢复；
-5. 官方镜像启动正常后，重新进入 Loader，V4 必须最后烧写。
+5. 官方镜像启动正常后，重新进入 Loader，V5.1 必须最后烧写。
 
 不要连续盲目重刷同一个未知镜像，也不要在烧写中途拔线。
 
@@ -49,7 +49,7 @@ $Adb = 'D:\FLIR\rk3576SDK\SDK\rk3576-linux\tools\windows\RKDevTool\RKDevTool_Rel
 
 防火墙通常不会阻止USB ADB枚举。
 
-## 根分区仍约17G
+## 根分区未扩到约29G
 
 先读取状态：
 
@@ -60,7 +60,7 @@ journalctl -b -u rk3576-camera-firstboot.service --no-pager
 ls -l /var/lib/rk3576-camera-template-firstboot
 ```
 
-V4正常首次启动应自动扩到约29G。如果标记仍存在且日志没有永久设备错误，可手动执行一次：
+V5.1正常首次启动应自动扩到约29G。如果标记仍存在且日志没有永久设备错误，可手动执行一次：
 
 ```bash
 sudo systemctl start rk3576-camera-firstboot.service
@@ -71,13 +71,44 @@ df -h /
 
 ## 板子没有自动联网
 
-这是V4的预期行为，不是故障。镜像不会自动连接 `overwatch`。
+这是V5.1的预期行为，不是故障。镜像不会自动连接 `overwatch`。
 
 ```bash
 nmcli radio wifi on
 nmcli device wifi list
 sudo nmcli --ask device wifi connect "你的SSID" ifname wlan0
 ```
+
+## SSH显示 `Connection refused` 或首次启动后不可用
+
+优先通过USB ADB或HDMI进入板端，只读检查：
+
+```bash
+sudo /usr/sbin/sshd -t
+systemctl is-enabled ssh.service ssh.socket
+systemctl is-active ssh.service ssh.socket
+systemctl status ssh.service ssh.socket --no-pager -l
+journalctl -b -u ssh.service -u ssh.socket --no-pager
+ls -l /etc/ssh/ssh_host_*_key*
+ss -lntp | grep ':22 '
+```
+
+若仅缺少本板SSH主机密钥，可在本板生成并重启SSH：
+
+```bash
+sudo ssh-keygen -A
+sudo /usr/sbin/sshd -t
+sudo systemctl restart ssh.socket ssh.service
+```
+
+禁止从另一块板复制SSH主机密钥，否则多块板会共享身份。若重刷后电脑提示主机密钥变化，先核对确实是目标板，再在电脑端清理旧记录并重新确认新指纹：
+
+```powershell
+$BoardIp = '<板子当前IP或主机名>'
+ssh-keygen -R $BoardIp
+```
+
+V5.1中，一次性firstboot任务即使失败，也不应永久阻断SSH或NetworkManager。若仍出现该现象，判定验收失败并保留完整日志，不要继续批量烧录。旧V5存在已知systemd ordering cycle，不得用于新板。
 
 ## 相机驱动未绑定或3A未运行
 
@@ -93,3 +124,7 @@ sudo nmcli --ask device wifi connect "你的SSID" ifname wlan0
 6. 媒体拓扑正常后再重启 `rkaiq_3A.service`。
 
 不要通过更换IQ、降低分辨率或禁用3A来掩盖硬件连接问题。
+
+## 最终救机顺序
+
+仅在启动链或分区异常时使用官方K7C镜像恢复。官方系统能够启动后，必须再次进入Loader并最后烧写V5.1；官方镜像不能直接作为相机板交付版本。
