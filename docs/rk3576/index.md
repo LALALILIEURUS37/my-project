@@ -24,4 +24,7 @@
 6. 相机排线应在断电状态下连接，接好后冷启动再验收三路相机。
 7. 每块板都保存独立验收记录，不依赖“上一块成功”的经验判断。
 
-下一步：[执行新板烧录固定 SOP](new-board-flashing-sop.md)。
+下一步：
+
+1. [执行新板烧录固定 SOP](new-board-flashing-sop.md)。
+2. 4块板均验收通过后，执行 [4板12相机硬件触发采集 SOP](four-board-hardware-trigger-sop.md)。

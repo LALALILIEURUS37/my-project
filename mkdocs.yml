@@ -35,6 +35,7 @@ nav:
   - RK3576 标准化:
       - 概览: rk3576/index.md
       - 新板烧录固定 SOP: rk3576/new-board-flashing-sop.md
+      - 4板12相机硬件触发 SOP: rk3576/four-board-hardware-trigger-sop.md
       - 验收清单: rk3576/acceptance-checklist.md
       - 故障恢复: rk3576/troubleshooting.md
       - 版本与资源: rk3576/artifacts.md

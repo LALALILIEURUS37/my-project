@@ -6,6 +6,7 @@
 
 - [RK3576 标准化概览](rk3576/index.md)
 - [新板烧录固定 SOP](rk3576/new-board-flashing-sop.md)
+- [4板12相机硬件触发采集 SOP](rk3576/four-board-hardware-trigger-sop.md)
 - [烧录后验收清单](rk3576/acceptance-checklist.md)
 - [故障恢复](rk3576/troubleshooting.md)
 - [版本与资源锁定](rk3576/artifacts.md)
