@@ -417,9 +417,9 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-v4" class="md-nav__link">
+  <a href="#4-v51" class="md-nav__link">
     <span class="md-ellipsis">
-      4. 必做：烧写 V4 标准镜像
+      4. 必做：烧写 V5.1 标准镜像
     </span>
   </a>
   
@@ -597,9 +597,9 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-v4" class="md-nav__link">
+  <a href="#4-v51" class="md-nav__link">
     <span class="md-ellipsis">
-      4. 必做：烧写 V4 标准镜像
+      4. 必做：烧写 V5.1 标准镜像
     </span>
   </a>
   
@@ -676,7 +676,7 @@
 </tr>
 <tr>
 <td>修订日期</td>
-<td>2026-08-14</td>
+<td>2026-08-17</td>
 </tr>
 <tr>
 <td>适用板卡</td>
@@ -684,13 +684,17 @@
 </tr>
 <tr>
 <td>最终镜像</td>
-<td><code>RK3576_K7C_AR0234_CAMERA_STANDARD_V4_MANUAL_WIFI_20260814.img</code></td>
+<td><code>RK3576_K7C_AR0234_CAMERA_STANDARD_V5_1_SSH_SYSTEMD_FIXED_MANUAL_WIFI_20260817.img</code></td>
 </tr>
 </tbody>
 </table>
 <div class="admonition danger">
 <p class="admonition-title">整盘覆盖</p>
 <p><code>upgrade_tool UF</code> 会覆盖目标板 eMMC。操作前只连接目标板，并确认没有接错设备。烧写中禁止断电、复位或拔 USB。</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">V5.1 已验证</p>
+<p>2026-08-17 已完成测试板净烧写、首次启动与第二次启动验收。V5.1 不含 V5 的 <code>ssh.socket</code>/firstboot systemd 排序循环。</p>
 </div>
 <h2 id="1">1. 准备</h2>
 <p>硬件：</p>
@@ -703,13 +707,13 @@
 <p>软件与镜像路径：</p>
 <div class="highlight"><pre><span></span><code><span class="nv">$Base</span> <span class="p">=</span> <span class="s1">&#39;D:\FLIR\rk3576SDK\biaozhunhuashaolu&#39;</span>
 <span class="nv">$Tool</span> <span class="p">=</span> <span class="nb">Join-Path</span> <span class="nv">$Base</span> <span class="s1">&#39;tools\upgrade_tool_v2.36\upgrade_tool.exe&#39;</span>
-<span class="nv">$StandardImage</span> <span class="p">=</span> <span class="nb">Join-Path</span> <span class="nv">$Base</span> <span class="s1">&#39;RK3576_K7C_AR0234_CAMERA_STANDARD_V4_MANUAL_WIFI_20260814.img&#39;</span>
+<span class="nv">$StandardImage</span> <span class="p">=</span> <span class="nb">Join-Path</span> <span class="nv">$Base</span> <span class="s1">&#39;RK3576_K7C_AR0234_CAMERA_STANDARD_V5_1_SSH_SYSTEMD_FIXED_MANUAL_WIFI_20260817.img&#39;</span>
 <span class="nv">$OfficialImage</span> <span class="p">=</span> <span class="nb">Join-Path</span> <span class="nv">$Base</span> <span class="s1">&#39;kickpi_3576_SDK+IMG\update-rk3576-kickpi-k7c-linux-ubuntu-multi-20251209-193634.img&#39;</span>
 <span class="nv">$Adb</span> <span class="p">=</span> <span class="s1">&#39;D:\FLIR\rk3576SDK\SDK\rk3576-linux\tools\windows\RKDevTool\RKDevTool_Release\bin\adb.exe&#39;</span>
 </code></pre></div>
 <p>锁定值：</p>
-<div class="highlight"><pre><span></span><code><span class="nv">$StandardSize</span> <span class="p">=</span> <span class="n">17769976451L</span>
-<span class="nv">$StandardSha256</span> <span class="p">=</span> <span class="s1">&#39;0C1FAE92602E3DBD8E3C351C40B34DF907A67F2902AD09CCBBB20FFF30F126EB&#39;</span>
+<div class="highlight"><pre><span></span><code><span class="nv">$StandardSize</span> <span class="p">=</span> <span class="n">13011808899L</span>
+<span class="nv">$StandardSha256</span> <span class="p">=</span> <span class="s1">&#39;2B013B89805DB4BADACC517B029EF183158ECD210EBCEE82829294B0723104D1&#39;</span>
 <span class="nv">$OfficialSize</span> <span class="p">=</span> <span class="n">4204485251L</span>
 <span class="nv">$OfficialSha256</span> <span class="p">=</span> <span class="s1">&#39;1B677AF5F1F6AF912159D7D92C4F1E52BB014E5ED1F0C103007464E65C0716B0&#39;</span>
 </code></pre></div>
@@ -723,20 +727,20 @@
 </code></pre></div>
 <h2 id="2-loader">2. 进入 Loader</h2>
 <p>Loader 为常规整包烧写模式，Maskrom 仅用于无法进入 Loader 的救机情况。</p>
-<p>已验证的官方通用进入方式：</p>
-<ul>
-<li>断电状态：按住 <code>RECOVERY</code> 或 <code>MASKROM</code>，接通供电并连接烧录线；电脑识别后松开按键。</li>
-<li>通电状态：连接烧录线，按住 <code>RECOVERY</code> 或 <code>MASKROM</code>，短按一次 <code>RESET</code>；电脑识别后松开按键。</li>
-</ul>
-<p>K7C 的 OTG 与供电共用接口时，采用板上按键配合插线/复位的方式，不要求额外再接一根 OTG 电源线。</p>
+<p>板子能正常启动且USB ADB可用时，优先执行：</p>
+<div class="highlight"><pre><span></span><code><span class="p">&amp;</span> <span class="nv">$Adb</span> <span class="n">reboot</span> <span class="n">loader</span>
+</code></pre></div>
+<p>ADB不可用时，按KICKPI K7C官方或本批次已实测的板上按键流程进入 <strong>Loader</strong>，随后必须用下方 <code>LD</code> 命令确认实际模式。K7C的OTG与供电共用接口时，使用板上按键配合插线/复位，不要求额外再接一根OTG电源线。<code>MASKROM</code> 只用于Loader也无法进入时的救机，不要把它与常规Loader流程混为一谈。</p>
 <p>严格检查一次只识别到一台设备：</p>
 <div class="highlight"><pre><span></span><code><span class="nv">$ldLines</span> <span class="p">=</span> <span class="p">&amp;</span> <span class="nv">$Tool</span> <span class="n">LD</span> <span class="n">2</span><span class="p">&gt;&amp;</span><span class="n">1</span>
 <span class="nv">$ldExit</span> <span class="p">=</span> <span class="nv">$LASTEXITCODE</span>
 <span class="nv">$ldText</span> <span class="p">=</span> <span class="nv">$ldLines</span> <span class="n">-join</span> <span class="no">[Environment]</span><span class="p">::</span><span class="n">NewLine</span>
 <span class="nv">$ldLines</span>
 
-<span class="k">if</span> <span class="p">(</span><span class="nv">$ldExit</span> <span class="o">-ne</span> <span class="n">0</span> <span class="o">-or</span> <span class="nv">$ldText</span> <span class="o">-notmatch</span> <span class="s1">&#39;List of rockusb connected\(1\)&#39;</span><span class="p">)</span> <span class="p">{</span>
-    <span class="k">throw</span> <span class="s1">&#39;必须让且仅让一台板进入 Rockusb Loader/Maskrom 模式&#39;</span>
+<span class="k">if</span> <span class="p">(</span><span class="nv">$ldExit</span> <span class="o">-ne</span> <span class="n">0</span> <span class="o">-or</span>
+    <span class="nv">$ldText</span> <span class="o">-notmatch</span> <span class="s1">&#39;List of rockusb connected\(1\)&#39;</span> <span class="o">-or</span>
+    <span class="nv">$ldText</span> <span class="o">-notmatch</span> <span class="s1">&#39;Mode=Loader&#39;</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">throw</span> <span class="s1">&#39;必须让且仅让一台板进入 Rockusb Loader 模式&#39;</span>
 <span class="p">}</span>
 </code></pre></div>
 <div class="admonition note">
@@ -756,6 +760,9 @@
 <div class="highlight"><pre><span></span><code><span class="k">if</span> <span class="p">((</span><span class="nb">Get-Item</span> <span class="n">-LiteralPath</span> <span class="nv">$OfficialImage</span><span class="p">).</span><span class="n">Length</span> <span class="o">-ne</span> <span class="nv">$OfficialSize</span><span class="p">)</span> <span class="p">{</span>
     <span class="k">throw</span> <span class="s1">&#39;官方镜像大小不符&#39;</span>
 <span class="p">}</span>
+<span class="k">if</span> <span class="p">((</span><span class="nb">Get-FileHash</span> <span class="n">-Algorithm</span> <span class="n">SHA256</span> <span class="n">-LiteralPath</span> <span class="nv">$OfficialImage</span><span class="p">).</span><span class="n">Hash</span> <span class="o">-ne</span> <span class="nv">$OfficialSha256</span><span class="p">)</span> <span class="p">{</span>
+    <span class="k">throw</span> <span class="s1">&#39;官方镜像 SHA-256 不符&#39;</span>
+<span class="p">}</span>
 <span class="p">&amp;</span> <span class="nv">$Tool</span> <span class="n">SFI</span> <span class="nv">$OfficialImage</span>
 <span class="k">if</span> <span class="p">(</span><span class="nv">$LASTEXITCODE</span> <span class="o">-ne</span> <span class="n">0</span><span class="p">)</span> <span class="p">{</span> <span class="k">throw</span> <span class="s1">&#39;官方镜像格式检查失败&#39;</span> <span class="p">}</span>
 </code></pre></div>
@@ -770,9 +777,9 @@ Upgrade firmware ok.
 <p>实测官方 4.2 GB 镜像约 2 分钟完成。工具会自动复位，等待系统进入桌面或 ADB 出现，确认板卡能够启动后，再次进入 Loader。</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p>官方镜像只是可选基线。无论是否执行本节，最终都必须继续烧写第 4 节的 V4 标准镜像。</p>
+<p>官方镜像只是可选基线。无论是否执行本节，最终都必须继续烧写第 4 节的 V5.1 标准镜像。</p>
 </div>
-<h2 id="4-v4">4. 必做：烧写 V4 标准镜像</h2>
+<h2 id="4-v51">4. 必做：烧写 V5.1 标准镜像</h2>
 <p>重新执行第 2 节的 <code>LD</code> 检查，并确认输出包含：</p>
 <div class="highlight"><pre><span></span><code>List of rockusb connected(1)
 Mode=Loader
@@ -796,9 +803,9 @@ Mode=Loader
 <span class="nv">$flashExit</span> <span class="p">=</span> <span class="nv">$LASTEXITCODE</span>
 <span class="nv">$sw</span><span class="p">.</span><span class="n">Stop</span><span class="p">()</span>
 <span class="s2">&quot;烧写耗时：{0:N1} 分钟&quot;</span> <span class="o">-f</span> <span class="nv">$sw</span><span class="p">.</span><span class="n">Elapsed</span><span class="p">.</span><span class="n">TotalMinutes</span>
-<span class="k">if</span> <span class="p">(</span><span class="nv">$flashExit</span> <span class="o">-ne</span> <span class="n">0</span><span class="p">)</span> <span class="p">{</span> <span class="k">throw</span> <span class="s2">&quot;V4 标准镜像烧写失败：$flashExit&quot;</span> <span class="p">}</span>
+<span class="k">if</span> <span class="p">(</span><span class="nv">$flashExit</span> <span class="o">-ne</span> <span class="n">0</span><span class="p">)</span> <span class="p">{</span> <span class="k">throw</span> <span class="s2">&quot;V5.1 标准镜像烧写失败：$flashExit&quot;</span> <span class="p">}</span>
 </code></pre></div>
-<p>V4 为 17.77 GB。已验证同尺寸镜像烧写约 11–15 分钟；不同 USB 端口、线材和 eMMC 速度会造成差异。</p>
+<p>V5.1 为 <code>13,011,808,899</code> bytes。本次实测烧写用时 <code>462.3</code> 秒；不同 USB 端口、线材和 eMMC 速度会造成明显差异，以 <code>Upgrade firmware ok.</code> 和退出码为准。</p>
 <h2 id="5">5. 首次启动</h2>
 <p>看到 <code>Upgrade firmware ok.</code> 后：</p>
 <ol>
@@ -817,6 +824,12 @@ Mode=Loader
 <span class="p">&amp;</span> <span class="nv">$Adb</span> <span class="n">shell</span> <span class="s1">&#39;df -h /&#39;</span>
 <span class="p">&amp;</span> <span class="nv">$Adb</span> <span class="n">shell</span> <span class="s1">&#39;test ! -e /var/lib/rk3576-camera-template-firstboot &amp;&amp; echo FIRSTBOOT_OK || echo FIRSTBOOT_PENDING&#39;</span>
 <span class="p">&amp;</span> <span class="nv">$Adb</span> <span class="n">shell</span> <span class="s1">&#39;systemctl is-enabled rk3576-camera-firstboot.service 2&gt;&amp;1&#39;</span>
+<span class="p">&amp;</span> <span class="nv">$Adb</span> <span class="n">shell</span> <span class="s1">&#39;systemctl is-enabled ssh.service ssh.socket&#39;</span>
+<span class="p">&amp;</span> <span class="nv">$Adb</span> <span class="n">shell</span> <span class="s1">&#39;systemctl is-active ssh.service ssh.socket&#39;</span>
+<span class="p">&amp;</span> <span class="nv">$Adb</span> <span class="n">shell</span> <span class="s1">&#39;/usr/sbin/sshd -t &amp;&amp; echo SSHD_CONFIG_OK&#39;</span>
+<span class="p">&amp;</span> <span class="nv">$Adb</span> <span class="n">shell</span> <span class="s2">&quot;ss -lntp | grep &#39;:22 &#39;&quot;</span>
+<span class="p">&amp;</span> <span class="nv">$Adb</span> <span class="n">shell</span> <span class="s1">&#39;ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub&#39;</span>
+<span class="p">&amp;</span> <span class="nv">$Adb</span> <span class="n">shell</span> <span class="s1">&#39;ip -br addr&#39;</span>
 <span class="p">&amp;</span> <span class="nv">$Adb</span> <span class="n">shell</span> <span class="s1">&#39;nmcli -t -f NAME,TYPE,AUTOCONNECT connection show&#39;</span>
 <span class="p">&amp;</span> <span class="nv">$Adb</span> <span class="n">shell</span> <span class="s1">&#39;nmcli -t -f DEVICE,TYPE,STATE,CONNECTION device status&#39;</span>
 </code></pre></div>
@@ -826,9 +839,20 @@ Mode=Loader
 <li>根分区约 <code>29G</code>；</li>
 <li>输出 <code>FIRSTBOOT_OK</code>；</li>
 <li>一次性服务为 <code>disabled</code>；</li>
+<li><code>ssh.service</code> 和 <code>ssh.socket</code> 均为 <code>enabled</code>、<code>active</code>；</li>
+<li>当前启动日志没有 <code>ordering cycle</code> 或为打破循环而删除 <code>ssh.socket</code> job；</li>
+<li>输出 <code>SSHD_CONFIG_OK</code>，并看到 <code>0.0.0.0:22</code> 和/或 <code>[::]:22</code> 正在监听；</li>
+<li>ED25519 SSH 主机密钥存在，指纹已记录且不得与其他板重复；</li>
 <li>连接列表中没有 <code>overwatch</code>；</li>
 <li><code>wlan0</code> 为可用但未连接状态。</li>
 </ul>
+<p>板子通过有线 DHCP 或手动配置 Wi-Fi 获得地址后，在电脑端完成真实 SSH 验收：</p>
+<div class="highlight"><pre><span></span><code><span class="nv">$BoardIp</span> <span class="p">=</span> <span class="s1">&#39;&lt;板子当前DHCP地址&gt;&#39;</span>
+<span class="nb">Test-NetConnection</span> <span class="nv">$BoardIp</span> <span class="n">-Port</span> <span class="n">22</span>
+<span class="n">ssh</span> <span class="s2">&quot;kickpi@$BoardIp&quot;</span>
+</code></pre></div>
+<p>必须实际进入板端 shell 才算通过；只看到端口开放不等于 SSH 认证已经可用。输入该板交付账号的密码，不要把密码写进文档或脚本。</p>
+<p>首次验收后再普通重启一次，并重复检查 firstboot 仍为 <code>disabled</code>、SSH/NetworkManager 正常且本次启动日志无 ordering cycle，才算稳定启动通过。</p>
 <h2 id="6-wi-fi">6. 手动连接 Wi-Fi（按需）</h2>
 <p>通过 USB ADB 进入板端交互终端：</p>
 <div class="highlight"><pre><span></span><code><span class="p">&amp;</span> <span class="nv">$Adb</span> <span class="n">shell</span>
@@ -854,9 +878,10 @@ sudo<span class="w"> </span>nmcli<span class="w"> </span>--ask<span class="w"> <
 <li>日期、操作者；</li>
 <li>PCB版本、内存/eMMC规格；</li>
 <li>ADB序列号、主机名；</li>
+<li>当前DHCP地址、SSH主机密钥指纹；</li>
 <li>标准镜像文件名与 SHA-256；</li>
 <li>烧写耗时；</li>
-<li>首次启动、rootfs、Wi-Fi、三路相机和3A验收结果。</li>
+<li>首次启动、rootfs、SSH、Wi-Fi、三路相机和3A验收结果。</li>
 </ul>
 <p>官方 Loader/Maskrom 与烧录步骤参考：<a href="https://doc.kickpi.cn/Products/Rockchip-Image-Installing/RK356x-RK3588-Image-Installation/">KICKPI Rockchip 镜像安装说明</a>。</p>
 

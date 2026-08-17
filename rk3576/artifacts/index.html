@@ -464,9 +464,51 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#v51" class="md-nav__link">
+    <span class="md-ellipsis">
+      V5.1实板验证记录
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v5" class="md-nav__link">
+    <span class="md-ellipsis">
+      历史版本：V5（已拒绝）
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v4v51" class="md-nav__link">
+    <span class="md-ellipsis">
+      历史版本：V4（已由V5.1替代）
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="历史版本：V4（已由V5.1替代）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#v4" class="md-nav__link">
     <span class="md-ellipsis">
-      V4首板实测记录
+      V4源板回写验证记录
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#v4_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      V4新板直接烧写验证记录
     </span>
   </a>
   
@@ -566,9 +608,51 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#v51" class="md-nav__link">
+    <span class="md-ellipsis">
+      V5.1实板验证记录
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v5" class="md-nav__link">
+    <span class="md-ellipsis">
+      历史版本：V5（已拒绝）
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v4v51" class="md-nav__link">
+    <span class="md-ellipsis">
+      历史版本：V4（已由V5.1替代）
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="历史版本：V4（已由V5.1替代）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#v4" class="md-nav__link">
     <span class="md-ellipsis">
-      V4首板实测记录
+      V4源板回写验证记录
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#v4_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      V4新板直接烧写验证记录
     </span>
   </a>
   
@@ -643,15 +727,23 @@
 <tbody>
 <tr>
 <td>文件</td>
-<td><code>D:\FLIR\rk3576SDK\biaozhunhuashaolu\RK3576_K7C_AR0234_CAMERA_STANDARD_V4_MANUAL_WIFI_20260814.img</code></td>
+<td><code>D:\FLIR\rk3576SDK\biaozhunhuashaolu\RK3576_K7C_AR0234_CAMERA_STANDARD_V5_1_SSH_SYSTEMD_FIXED_MANUAL_WIFI_20260817.img</code></td>
 </tr>
 <tr>
 <td>大小</td>
-<td><code>17,769,976,451</code> bytes</td>
+<td><code>13,011,808,899</code> bytes</td>
 </tr>
 <tr>
 <td>SHA-256</td>
-<td><code>0C1FAE92602E3DBD8E3C351C40B34DF907A67F2902AD09CCBBB20FFF30F126EB</code></td>
+<td><code>2B013B89805DB4BADACC517B029EF183158ECD210EBCEE82829294B0723104D1</code></td>
+</tr>
+<tr>
+<td>rootfs payload</td>
+<td><code>12,884,901,888</code> bytes（12 GiB，首次启动扩容）</td>
+</tr>
+<tr>
+<td>rootfs SHA-256</td>
+<td><code>AD4758C5AAE0F1452354041627A42DB8D9AC3DBAC43EE9BD841084C652064B53</code></td>
 </tr>
 <tr>
 <td>存储类型</td>
@@ -663,15 +755,137 @@
 </tr>
 <tr>
 <td>策略</td>
-<td>rootfs自动扩容、唯一身份、Wi-Fi手动连接、IP不写死</td>
+<td>rootfs自动扩容、唯一身份、SSH首启故障安全、Wi-Fi手动连接、IP不写死</td>
 </tr>
 <tr>
-<td>当前验证状态</td>
-<td>V4烧写、自动扩容、唯一身份和手动Wi-Fi策略已通过首板实测；三路相机验收待接相机后完成</td>
+<td>发布状态</td>
+<td><strong>正式交付</strong>：已通过整包闭环、净烧写、首次启动和第二次启动验收</td>
+</tr>
+<tr>
+<td>发布验证边界</td>
+<td>系统、扩容、SSH、NetworkManager与生产资产已验证；测试板未接相机，本次未执行硬件触发录制</td>
 </tr>
 </tbody>
 </table>
-<h3 id="v4">V4首板实测记录</h3>
+<div class="admonition success">
+<p class="admonition-title">V5.1 已通过净烧写</p>
+<p>测试板 <code>0e5706a829947f5b</code> 完成首次启动与第二次启动验证，两个阶段均无 systemd ordering cycle；SSH service/socket、NetworkManager与端口22正常。旧V5已禁用归档。</p>
+</div>
+<p>发布清单：</p>
+<ul>
+<li><code>D:\FLIR\rk3576SDK\biaozhunhuashaolu\V5_1_RELEASE_MANIFEST.md</code></li>
+<li><code>D:\FLIR\rk3576SDK\biaozhunhuashaolu\RK3576_K7C_AR0234_CAMERA_STANDARD_V5_1_SSH_SYSTEMD_FIXED_MANUAL_WIFI_20260817.sha256</code></li>
+</ul>
+<h3 id="v51">V5.1实板验证记录</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>日期</td>
+<td>2026-08-17</td>
+</tr>
+<tr>
+<td>Loader序列号 / ADB序列号</td>
+<td><code>e5706a829947f5b</code> / <code>0e5706a829947f5b</code></td>
+</tr>
+<tr>
+<td>烧写结果</td>
+<td><code>Upgrade firmware ok.</code></td>
+</tr>
+<tr>
+<td>烧写耗时</td>
+<td><code>462.3</code> 秒</td>
+</tr>
+<tr>
+<td>新主机名</td>
+<td><code>rk3576-cam-d04b689d</code></td>
+</tr>
+<tr>
+<td>machine-id</td>
+<td><code>4cad4c836bcb481e8743705830e9c9f3</code></td>
+</tr>
+<tr>
+<td>rootfs</td>
+<td><code>/dev/mmcblk2p6</code>，<code>30,721,283,072</code> bytes</td>
+</tr>
+<tr>
+<td>firstboot</td>
+<td>首次启动成功并自禁用；第二次启动未重复执行</td>
+</tr>
+<tr>
+<td>systemd</td>
+<td>首次和第二次启动均无ordering cycle/删除ssh.socket job</td>
+</tr>
+<tr>
+<td>SSH</td>
+<td>service/socket均enabled、active并监听22端口</td>
+</tr>
+<tr>
+<td>ED25519主机密钥指纹</td>
+<td><code>SHA256:QZW+UMHFS+yAnutbAbX/kN548PQO6r1Kln7/clLJPfI</code></td>
+</tr>
+<tr>
+<td>相机</td>
+<td>测试板未接相机，本次未验收</td>
+</tr>
+<tr>
+<td>硬件触发录制</td>
+<td>未执行，不标记为PASS</td>
+</tr>
+</tbody>
+</table>
+<h2 id="v5">历史版本：V5（已拒绝）</h2>
+<p>V5包含已确认的 <code>ssh.socket</code>/firstboot systemd ordering cycle，不得用于新板。归档路径：</p>
+<p><code>D:\FLIR\rk3576SDK\biaozhunhuashaolu\archive\V5_REJECTED_SYSTEMD_ORDERING_CYCLE_20260817\RK3576_K7C_AR0234_CAMERA_STANDARD_V5_SSH_FIXED_MANUAL_WIFI_20260817.img</code></p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>大小</td>
+<td><code>13,011,808,899</code> bytes</td>
+</tr>
+<tr>
+<td>SHA-256</td>
+<td><code>901280B88EFF53910E72FBEEFA6695CE716B301C4828AA4C3930E239F13C2647</code></td>
+</tr>
+<tr>
+<td>状态</td>
+<td>已拒绝、仅保留问题追溯，不得烧写</td>
+</tr>
+</tbody>
+</table>
+<h2 id="v4v51">历史版本：V4（已由V5.1替代）</h2>
+<p>V4仅保留为回滚历史，不得再作为新板默认交付镜像。归档路径：</p>
+<p><code>D:\FLIR\rk3576SDK\biaozhunhuashaolu\archive\V4_ROLLBACK_20260814\RK3576_K7C_AR0234_CAMERA_STANDARD_V4_MANUAL_WIFI_20260814.img</code></p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>大小</td>
+<td><code>17,769,976,451</code> bytes</td>
+</tr>
+<tr>
+<td>SHA-256</td>
+<td><code>0C1FAE92602E3DBD8E3C351C40B34DF907A67F2902AD09CCBBB20FFF30F126EB</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="v4">V4源板回写验证记录</h3>
 <table>
 <thead>
 <tr>
@@ -715,6 +929,62 @@
 <tr>
 <td>相机</td>
 <td>尚未连接，待验收</td>
+</tr>
+</tbody>
+</table>
+<h3 id="v4_1">V4新板直接烧写验证记录</h3>
+<p>该板出厂系统为Android。未烧官方Ubuntu镜像，直接从Loader烧写V4成功，证明官方镜像不是新板的必经步骤。</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>日期</td>
+<td>2026-08-14</td>
+</tr>
+<tr>
+<td>Loader序列号 / ADB序列号</td>
+<td><code>95f332ccd7d0db30</code></td>
+</tr>
+<tr>
+<td>初始系统</td>
+<td>出厂Android</td>
+</tr>
+<tr>
+<td>烧写路线</td>
+<td>Android → Loader → V4，跳过官方镜像</td>
+</tr>
+<tr>
+<td>V4烧写耗时</td>
+<td><code>10分49秒</code></td>
+</tr>
+<tr>
+<td>烧写结果</td>
+<td><code>Upgrade firmware ok.</code></td>
+</tr>
+<tr>
+<td>首次启动服务</td>
+<td>成功，退出码0并自动禁用</td>
+</tr>
+<tr>
+<td>新主机名</td>
+<td><code>rk3576-cam-9e55a663</code></td>
+</tr>
+<tr>
+<td>rootfs</td>
+<td><code>/dev/mmcblk2p6</code>，约<code>29G</code></td>
+</tr>
+<tr>
+<td>Wi-Fi</td>
+<td>无<code>overwatch</code>配置，<code>wlan0</code>保持未连接</td>
+</tr>
+<tr>
+<td>相机</td>
+<td>待接相机后验收</td>
 </tr>
 </tbody>
 </table>
