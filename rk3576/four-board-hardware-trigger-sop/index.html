@@ -457,6 +457,15 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#33-ar0234" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.3 安装 AR0234 触发模式工具
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -782,6 +791,15 @@
   <a href="#32-ssh" class="md-nav__link">
     <span class="md-ellipsis">
       3.2 配置上位机 SSH 密钥
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-ar0234" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.3 安装 AR0234 触发模式工具
     </span>
   </a>
   
@@ -1139,6 +1157,36 @@ sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">600</sp
 <div class="highlight"><pre><span></span><code><span class="nv">$KnownHosts</span> <span class="p">=</span> <span class="s1">&#39;D:\FLIR\rk3576SDK\hardware_trigger_preview\multi_board_known_hosts&#39;</span>
 <span class="n">ssh-keygen</span> <span class="o">-f</span> <span class="nv">$KnownHosts</span> <span class="n">-R</span> <span class="p">&lt;</span><span class="n">板子IP</span><span class="p">&gt;</span>
 </code></pre></div>
+<h3 id="33-ar0234">3.3 安装 AR0234 触发模式工具</h3>
+<p><code>ar0234-trigger-mode</code> 是本项目为 AR0234 硬触发方案额外添加的自定义工具，不是 Linux 或 V4L2 自带程序。对应源码位于：</p>
+<div class="highlight"><pre><span></span><code>D:\FLIR\rk3576SDK\hardware_trigger_preview\ar0234_trigger_mode.c
+</code></pre></div>
+<p>V5.1 烧录、联网和 SSH 验收完成后，在接入正式硬件触发前，为每块新板安装并检查该工具。最稳妥的方法是从一块已经验证正常的板，经上位机中转复制到目标板。</p>
+<p>PowerShell 执行；先把占位符替换为真实 IP：</p>
+<div class="highlight"><pre><span></span><code><span class="c"># 从正常板复制到电脑临时目录</span>
+<span class="n">scp</span> <span class="n">kickpi</span><span class="nv">@正常板IP</span><span class="p">:/</span><span class="n">home</span><span class="p">/</span><span class="n">kickpi</span><span class="p">/</span><span class="n">ar0234-trigger-mode</span> <span class="p">`</span>
+  <span class="s2">&quot;$env:TEMP\ar0234-trigger-mode&quot;</span>
+
+<span class="c"># 从电脑复制到目标板</span>
+<span class="n">scp</span> <span class="s2">&quot;$env:TEMP\ar0234-trigger-mode&quot;</span> <span class="p">`</span>
+  <span class="n">kickpi</span><span class="nv">@目标板IP</span><span class="p">:/</span><span class="n">home</span><span class="p">/</span><span class="n">kickpi</span><span class="p">/</span><span class="n">ar0234-trigger-mode</span>
+
+<span class="c"># 添加执行权限</span>
+<span class="n">ssh</span> <span class="n">kickpi</span><span class="nv">@目标板IP</span> <span class="s2">&quot;chmod 755 /home/kickpi/ar0234-trigger-mode&quot;</span>
+</code></pre></div>
+<p>只检查安装结果，不在此步骤切换触发模式：</p>
+<div class="highlight"><pre><span></span><code><span class="n">ssh</span> <span class="n">kickpi</span><span class="nv">@目标板IP</span> <span class="p">`</span>
+  <span class="s2">&quot;ls -l /home/kickpi/ar0234-trigger-mode &amp;&amp; file /home/kickpi/ar0234-trigger-mode&quot;</span>
+</code></pre></div>
+<p>预期结果应同时满足：</p>
+<div class="highlight"><pre><span></span><code>-rwxr-xr-x ... /home/kickpi/ar0234-trigger-mode
+ELF 64-bit LSB ... ARM aarch64
+</code></pre></div>
+<p>4块目标板应逐板完成复制和检查，并把板卡ID、IP与检查结果写入验收记录。</p>
+<div class="admonition warning">
+<p class="admonition-title">此步骤不操作触发状态</p>
+<p>复制和 <code>chmod</code> 本身不会启动或停止硬件触发。本工具依赖 AR0234 驱动中的自定义 ioctl；后续实际调用时若出现 <code>Inappropriate ioctl for device</code>，表示目标板当前驱动不支持该 ioctl，不是文件复制失败。此时停止硬件触发测试，先核对目标板驱动版本，不要反复更换命令规避。</p>
+</div>
 <h2 id="4">4. 接相机和逐板验收</h2>
 <p>断电接好每块板的3个 AR0234，再冷启动。每块板必须满足：</p>
 <div class="highlight"><pre><span></span><code>grep<span class="w"> </span>-Hi<span class="w"> </span>ar0234<span class="w"> </span>/sys/class/video4linux/v4l-subdev*/name
