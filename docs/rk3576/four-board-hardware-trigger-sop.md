@@ -113,6 +113,50 @@ $KnownHosts = 'D:\FLIR\rk3576SDK\hardware_trigger_preview\multi_board_known_host
 ssh-keygen -f $KnownHosts -R <板子IP>
 ```
 
+### 3.3 安装 AR0234 触发模式工具
+
+`ar0234-trigger-mode` 是本项目为 AR0234 硬触发方案额外添加的自定义工具，不是 Linux 或 V4L2 自带程序。对应源码位于：
+
+```text
+D:\FLIR\rk3576SDK\hardware_trigger_preview\ar0234_trigger_mode.c
+```
+
+V5.1 烧录、联网和 SSH 验收完成后，在接入正式硬件触发前，为每块新板安装并检查该工具。最稳妥的方法是从一块已经验证正常的板，经上位机中转复制到目标板。
+
+PowerShell 执行；先把占位符替换为真实 IP：
+
+```powershell
+# 从正常板复制到电脑临时目录
+scp kickpi@正常板IP:/home/kickpi/ar0234-trigger-mode `
+  "$env:TEMP\ar0234-trigger-mode"
+
+# 从电脑复制到目标板
+scp "$env:TEMP\ar0234-trigger-mode" `
+  kickpi@目标板IP:/home/kickpi/ar0234-trigger-mode
+
+# 添加执行权限
+ssh kickpi@目标板IP "chmod 755 /home/kickpi/ar0234-trigger-mode"
+```
+
+只检查安装结果，不在此步骤切换触发模式：
+
+```powershell
+ssh kickpi@目标板IP `
+  "ls -l /home/kickpi/ar0234-trigger-mode && file /home/kickpi/ar0234-trigger-mode"
+```
+
+预期结果应同时满足：
+
+```text
+-rwxr-xr-x ... /home/kickpi/ar0234-trigger-mode
+ELF 64-bit LSB ... ARM aarch64
+```
+
+4块目标板应逐板完成复制和检查，并把板卡ID、IP与检查结果写入验收记录。
+
+!!! warning "此步骤不操作触发状态"
+    复制和 `chmod` 本身不会启动或停止硬件触发。本工具依赖 AR0234 驱动中的自定义 ioctl；后续实际调用时若出现 `Inappropriate ioctl for device`，表示目标板当前驱动不支持该 ioctl，不是文件复制失败。此时停止硬件触发测试，先核对目标板驱动版本，不要反复更换命令规避。
+
 ## 4. 接相机和逐板验收
 
 断电接好每块板的3个 AR0234，再冷启动。每块板必须满足：

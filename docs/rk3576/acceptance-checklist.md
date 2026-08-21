@@ -110,6 +110,9 @@ pgrep -a rkaiq_3A_server
 | ISP节点 | 三路 `rkisp_mainpath` | ☐ |
 | 3A | `rkaiq_3A_server` 正常运行 | ☐ |
 | 公共IQ | 使用标准镜像自带公共IQ | ☐ |
+| 触发模式工具 | `/home/kickpi/ar0234-trigger-mode` 为755权限的ARM aarch64 ELF；只检查，不切换模式 | ☐ |
 | 硬件触发短时采集 | 按独立采集测试SOP执行；未执行时必须标记“未测” | ☐ / 未测 |
+
+触发模式工具的安装命令和驱动 ioctl 注意事项见 [4板12相机硬件触发采集 SOP](four-board-hardware-trigger-sop.md#33-ar0234)。
 
 通过后记录最终结论：`PASS / FAIL`，失败时附完整日志，不用降低分辨率或绕过错误。
